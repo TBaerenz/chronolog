@@ -21,6 +21,10 @@ app.get('/app.js', (_req, res) => {
   res.type('application/javascript').sendFile(path.join(__dirname, 'app.js'));
 });
 
+app.get('/favicon.svg', (_req, res) => {
+  res.type('image/svg+xml').sendFile(path.join(__dirname, 'favicon.svg'));
+});
+
 app.get('*', (_req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
 });

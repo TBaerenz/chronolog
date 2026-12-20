@@ -1242,22 +1242,6 @@ button:disabled {
   color: var(--text-muted);
 }
 
-.manual-score-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  flex-wrap: wrap;
-}
-
-.manual-score-input {
-  width: 82px;
-  min-height: 32px;
-  padding: 0.25rem 0.45rem;
-  text-align: center;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
 /* Preview & Commit */
 .preview-bar {
   display: flex;

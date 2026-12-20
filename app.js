@@ -1080,18 +1080,6 @@
             <button type="button" class="btn btn-sm" data-quick-adjust="${escapeHtml(team.id)}" data-delta="1">+0,5</button>
             <button type="button" class="btn btn-sm" data-quick-adjust="${escapeHtml(team.id)}" data-delta="2">+1</button>
           </div>
-          <div class="manual-score-box">
-            <label class="quick-adjust-label" for="manual-score-${escapeHtml(team.id)}">Gesamtpunkte:</label>
-            <input
-              type="number"
-              step="0.5"
-              id="manual-score-${escapeHtml(team.id)}"
-              class="input manual-score-input"
-              data-set-score-input="${escapeHtml(team.id)}"
-              value="${team.scoreHalf / 2}"
-            />
-            <button type="button" class="btn btn-sm" data-set-score-btn="${escapeHtml(team.id)}">Setzen</button>
-          </div>
           <label class="check-pill" style="min-height:32px; font-size:0.84rem;">
             <input type="checkbox" data-draft-deduct ${draft.deductCard ? 'checked' : ''} />
             1 Karte abziehen
@@ -1371,27 +1359,6 @@
       });
     });
 
-    const setScoreBtn = form.querySelector('[data-set-score-btn]');
-    const setScoreInput = form.querySelector('[data-set-score-input]');
-    if (setScoreBtn && setScoreInput) {
-      const submitManualScore = () => {
-        const raw = setScoreInput.value.replace(',', '.').trim();
-        const num = Number(raw);
-        if (!Number.isFinite(num)) {
-          showToast('Bitte eine gültige Zahl (in 0,5-Schritten) eingeben.');
-          return;
-        }
-        setManualTeamScore(setScoreBtn.dataset.setScoreBtn, Math.round(num * 2));
-      };
-      setScoreBtn.addEventListener('click', submitManualScore);
-      setScoreInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitManualScore();
-        }
-      });
-    }
-
     bindPreviewActionButtons(form);
   }
 
@@ -1421,42 +1388,6 @@
     renderLog();
     updateUndoButton();
     showToast(`${getTeamDisplayName(team, tIdx)}: ${dStr}`);
-  }
-
-  function setManualTeamScore(teamId, newScoreHalf) {
-    const tIdx = state.teams.findIndex((t) => t.id === teamId);
-    if (tIdx === -1) return;
-    const team = state.teams[tIdx];
-    const oldHalf = team.scoreHalf;
-    const targetHalf = Math.round(Number(newScoreHalf) || 0);
-    const deltaHalf = targetHalf - oldHalf;
-    if (deltaHalf === 0) {
-      showToast('Punktestand unverändert.');
-      return;
-    }
-    pushUndoSnapshot();
-    team.scoreHalf = targetHalf;
-    team.playScoreHalf += deltaHalf;
-    const oldStr = formatHalfPts(oldHalf, { unit: false, forceDecimal: true });
-    const newStr = formatHalfPts(targetHalf, { unit: true, forceDecimal: true });
-    const deltaStr = formatHalfPts(deltaHalf, { signed: true, forceDecimal: true });
-    state.log.push({
-      id: uid('log'),
-      type: 'adjust',
-      round: state.round,
-      time: formatClockNow(),
-      teamId: team.id,
-      teamName: getTeamDisplayName(team, tIdx),
-      color: team.color,
-      desc: `Manuelle Änderung: ${oldStr} → ${newStr}`,
-      deltasText: `${getTeamDisplayName(team, tIdx)} ${deltaStr}`,
-      note: ''
-    });
-    saveState();
-    renderDashboardTeams();
-    renderLog();
-    updateUndoButton();
-    showToast(`${getTeamDisplayName(team, tIdx)}: ${oldStr} → ${newStr}`);
   }
 
   function commitTurn(activeTeamId) {
