@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChronoLog – Geteilte Welt Punkte- &amp; Spieltracker</title>
+    <meta
+      name="description"
+      content="Offline-fähiger Punkte- und Spieltracker für das Unterrichtsspiel Geteilte Welt: Der Kalte Krieg und Antike Mittelmeerwelt."
+    />
+    <meta property="og:title" content="ChronoLog" />
+    <meta
+      property="og:description"
+      content="Offline-fähiger Punkte- und Spieltracker für Geteilte Welt: Der Kalte Krieg und Antike Mittelmeerwelt."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Inline SVG Sprite (100 % lokal, keine externen URLs) -->
+    <svg class="hidden" aria-hidden="true">
+      <defs>
+        <symbol id="i-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3.5 2" />
+          <path d="M3 12h2M19 12h2M12 3v2M12 19v2" />
+        </symbol>
+        <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l11-6.5z" />
+        </symbol>
+        <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="4.5" height="14" rx="1" />
+          <rect x="13.5" y="5" width="4.5" height="14" rx="1" />
+        </symbol>
+        <symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </symbol>
+        <symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 14L4 9l5-5" />
+          <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+        </symbol>
+        <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+        </symbol>
+        <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </symbol>
+        <symbol id="i-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </symbol>
+        <symbol id="i-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H2v6h4l5 4V5z" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </symbol>
+        <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9" />
+        </symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </symbol>
+        <symbol id="i-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+          <line x1="4" y1="22" x2="4" y2="15" />
+        </symbol>
+        <symbol id="i-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+          <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+          <path d="M4 22h16" />
+          <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+          <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+          <path d="M18 2H6v7a6 6 0 0 0 12 0V2z" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <path d="M12 5v14M5 12h14" />
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6M14 11v6" />
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </symbol>
+        <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Kompakte Steuerungsleiste -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-row-main">
+          <div class="brand">
+            <div class="brand-mark" aria-hidden="true">
+              <svg class="icon icon-lg"><use href="#i-logo" /></svg>
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-title">ChronoLog</h1>
+              <span class="brand-sub" id="brand-preset-label">Geteilte Welt · Der Kalte Krieg</span>
+            </div>
+          </div>
+
+          <div class="round-controls" id="game-round-controls">
+            <span class="round-indicator" id="round-indicator">Runde 1 / 3</span>
+            <button type="button" class="btn btn-sm" id="btn-end-round">
+              <svg class="icon icon-sm"><use href="#i-flag" /></svg>
+              Runde beenden
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" id="btn-evaluate">
+              <svg class="icon icon-sm"><use href="#i-trophy" /></svg>
+              Spiel auswerten
+            </button>
+          </div>
+
+          <div class="topbar-actions">
+            <button type="button" class="btn btn-sm" id="btn-undo" disabled title="Letzten Zug rückgängig machen">
+              <svg class="icon icon-sm"><use href="#i-undo" /></svg>
+              Rückgängig
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-open-teams" title="Teams bearbeiten">
+              <svg class="icon icon-sm"><use href="#i-users" /></svg>
+              Teams
+            </button>
+            <button type="button" class="btn btn-sm" id="btn-open-rules" title="Regel-Kurzübersicht &amp; Kartenliste">
+              <svg class="icon icon-sm"><use href="#i-book" /></svg>
+              Regeln
+            </button>
+            <button type="button" class="btn btn-sm btn-icon" id="btn-toggle-sound" title="Signalton ein/aus" aria-label="Signalton umschalten">
+              <svg class="icon icon-sm" id="sound-icon-use-wrap"><use id="sound-icon-use" href="#i-sound-on" /></svg>
+            </button>
+            <button type="button" class="btn btn-sm btn-icon" id="btn-open-settings" title="Einstellungen &amp; Daten" aria-label="Einstellungen öffnen">
+              <svg class="icon icon-sm"><use href="#i-settings" /></svg>
+            </button>
+            <button type="button" class="btn btn-sm btn-icon" id="btn-toggle-theme" title="Hell-/Dunkel-Modus wechseln" aria-label="Hell- oder Dunkelmodus wechseln">
+              <svg class="icon icon-sm"><use id="theme-icon-use" href="#i-moon" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer & Chronologie-Anker (nur in der aktiven Spielansicht) -->
+        <div class="topbar-row-tools hidden" id="topbar-tools">
+          <div class="timer-card" id="strategy-timer-card">
+            <div class="timer-top">
+              <div>
+                <div class="timer-label">Strategie-Timer</div>
+                <div class="timer-value" id="strategy-timer-display">05:00</div>
+              </div>
+              <div class="timer-btns">
+                <button type="button" class="btn btn-sm btn-icon" id="strategy-timer-toggle" title="Start / Pause" aria-label="Strategie-Timer starten oder pausieren">
+                  <svg class="icon icon-sm"><use id="strategy-timer-icon" href="#i-play" /></svg>
+                </button>
+                <button type="button" class="btn btn-sm btn-icon" id="strategy-timer-reset" title="Zurücksetzen" aria-label="Strategie-Timer zurücksetzen">
+                  <svg class="icon icon-sm"><use href="#i-reset" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="timer-progress"><div class="timer-progress-bar" id="strategy-timer-bar"></div></div>
+          </div>
+
+          <div class="timer-card" id="turn-timer-card">
+            <div class="timer-top">
+              <div>
+                <div class="timer-label">Zug-Timer</div>
+                <div class="timer-value" id="turn-timer-display">01:30</div>
+              </div>
+              <div class="timer-btns">
+                <button type="button" class="btn btn-sm btn-icon" id="turn-timer-toggle" title="Start / Pause" aria-label="Zug-Timer starten oder pausieren">
+                  <svg class="icon icon-sm"><use id="turn-timer-icon" href="#i-play" /></svg>
+                </button>
+                <button type="button" class="btn btn-sm btn-icon" id="turn-timer-reset" title="Zurücksetzen" aria-label="Zug-Timer zurücksetzen">
+                  <svg class="icon icon-sm"><use href="#i-reset" /></svg>
+                </button>
+              </div>
+            </div>
+            <div class="timer-progress"><div class="timer-progress-bar" id="turn-timer-bar"></div></div>
+          </div>
+
+          <div class="chrono-card" id="chrono-card">
+            <div class="chrono-head">
+              <label class="chrono-label" for="chrono-anchor-input">
+                <svg class="icon icon-sm"><use href="#i-clock" /></svg>
+                Chronologie-Anker (Jahr)
+              </label>
+              <span class="chrono-badge hidden" id="chrono-tm-badge">Zeitmaschine aktiv</span>
+            </div>
+            <div class="chrono-input-row">
+              <input
+                id="chrono-anchor-input"
+                type="number"
+                step="1"
+                min="-5000"
+                max="2100"
+                inputmode="numeric"
+                class="chrono-input"
+                placeholder="z. B. 1948"
+              />
+              <button type="button" class="btn btn-sm btn-ghost" id="chrono-clear-btn" title="Anker leeren">Leeren</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- A. Startansicht / Team-Setup -->
+      <section id="setup-view" class="setup-wrapper">
+        <div class="setup-header">
+          <h2>Neues Spiel einrichten</h2>
+          <p>Wähle das Spiel-Preset und lege die Teams fest. Bleibt ein Name leer, heißt das Team automatisch „Team [Farbname]“.</p>
+        </div>
+
+        <div class="section-heading">
+          <h3>1. Spiel-Preset</h3>
+        </div>
+        <div class="preset-grid" id="setup-preset-grid">
+          <button type="button" class="preset-option is-selected" data-preset="cold_war">
+            <span class="preset-option-title">
+              Kalter Krieg
+              <span class="preset-tag">Standard</span>
+            </span>
+            <span class="preset-option-desc">
+              Geteilte Welt · 3 Runden · 4 Karten · 90 s Zug-Timer · Zerstören +1 Zusatzpkt / Gegner −1 · Allianz +1 / Partner +0,5
+            </span>
+          </button>
+          <button type="button" class="preset-option" data-preset="ancient_med">
+            <span class="preset-option-title">
+              Antike Mittelmeerwelt
+              <span class="preset-tag">Variante</span>
+            </span>
+            <span class="preset-option-desc">
+              3 Runden · 4 Karten · 120 s Zug-Timer · Zerstören +1 Zusatzpkt / Gegner −1 · inkl. Selbst-Allianz (+1,5)
+            </span>
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <h3>2. Teams</h3>
+          <button type="button" class="btn btn-sm" id="setup-add-team">
+            <svg class="icon icon-sm"><use href="#i-plus" /></svg>
+            Team hinzufügen
+          </button>
+        </div>
+        <div class="team-setup-list" id="setup-team-list"></div>
+
+        <div class="setup-footer">
+          <div class="setup-quick-meta">
+            <label class="setup-inline-field">
+              <span>Runden:</span>
+              <input type="number" class="input" id="setup-rounds" min="1" max="10" value="3" />
+            </label>
+            <label class="setup-inline-field">
+              <span>Karten/Runde:</span>
+              <input type="number" class="input" id="setup-cards" min="1" max="10" value="4" />
+            </label>
+            <button type="button" class="btn btn-sm" id="setup-import-btn">
+              <svg class="icon icon-sm"><use href="#i-upload" /></svg>
+              JSON importieren
+            </button>
+          </div>
+          <button type="button" class="btn btn-lg btn-primary" id="setup-start-btn">
+            <svg class="icon"><use href="#i-play" /></svg>
+            Spiel starten
+          </button>
+        </div>
+      </section>
+
+      <!-- B. Hauptansicht / Dashboard -->
+      <section id="dashboard-view" class="dashboard-grid hidden">
+        <div>
+          <div class="panel-heading">
+            <h2 class="panel-title">Teams</h2>
+            <span class="panel-hint">Team anklicken, um den Zug zu erfassen</span>
+          </div>
+          <div class="teams-stack" id="teams-stack"></div>
+        </div>
+
+        <aside class="log-panel" aria-label="Zug-Protokoll">
+          <div class="log-header">
+            <h2>Zug-Protokoll</h2>
+            <span class="panel-hint" id="log-count">0 Einträge</span>
+          </div>
+          <div class="log-body" id="log-body">
+            <div class="log-empty">Noch keine Züge verbucht.</div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <!-- Autocomplete-Vorschläge aus dem Kalter-Krieg-Kartendeck -->
+    <datalist id="card-deck-datalist"></datalist>
+
+    <!-- Verstecktes Datei-Feld für JSON-Import -->
+    <input type="file" id="import-file-input" class="hidden" accept="application/json,.json" />
+
+    <!-- Modal: Runde beenden / Restkarten-Abzug -->
+    <div class="modal-backdrop hidden" id="round-end-modal" role="dialog" aria-modal="true" aria-labelledby="round-end-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="round-end-title">Runde abschließen</h2>
+          <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="round-end-modal" aria-label="Schließen">
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="info-callout" id="round-end-info">
+            Verbleibende, nicht gespielte Karten werden mit <strong>−0,5 Punkten pro Karte</strong> abgezogen. Die Zähler sind automatisch vorausgefüllt und können manuell korrigiert werden.
+          </p>
+          <div class="round-end-list" id="round-end-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="round-end-modal">Abbrechen</button>
+          <button type="button" class="btn btn-primary" id="btn-confirm-round-end">Runde abschließen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Spiel auswerten / Siegerbonus -->
+    <div class="modal-backdrop hidden" id="game-end-modal" role="dialog" aria-modal="true" aria-labelledby="game-end-title">
+      <div class="modal modal-wide">
+        <div class="modal-header">
+          <h2 id="game-end-title">Auswertung &amp; Endstand</h2>
+          <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="game-end-modal" aria-label="Schließen">
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="setting-toggle">
+            <div class="setting-toggle-text">
+              <strong>Siegerbonus (+5 Punkte)</strong>
+              <span id="winner-bonus-status-text">Noch nicht vergeben. Kann für das führende Team einmalig gutgeschrieben werden.</span>
+            </div>
+            <div class="commit-actions">
+              <button type="button" class="btn btn-sm btn-success" id="btn-apply-winner-bonus">
+                <svg class="icon icon-sm"><use href="#i-trophy" /></svg>
+                Bonus vergeben
+              </button>
+            </div>
+          </div>
+          <div class="ranking-list" id="ranking-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btn-eval-export">
+            <svg class="icon icon-sm"><use href="#i-download" /></svg>
+            Ergebnis exportieren (JSON)
+          </button>
+          <button type="button" class="btn btn-danger" id="btn-eval-new-game">Neues Spiel</button>
+          <button type="button" class="btn btn-primary" data-close-modal="game-end-modal">Schließen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Teams jederzeit bearbeiten -->
+    <div class="modal-backdrop hidden" id="teams-modal" role="dialog" aria-modal="true" aria-labelledby="teams-modal-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="teams-modal-title">Teams bearbeiten</h2>
+          <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="teams-modal" aria-label="Schließen">
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="section-heading">
+            <span class="panel-hint">Bestehende Punkte und Züge bleiben erhalten.</span>
+            <button type="button" class="btn btn-sm" id="modal-add-team">
+              <svg class="icon icon-sm"><use href="#i-plus" /></svg>
+              Team hinzufügen
+            </button>
+          </div>
+          <div class="team-setup-list" id="modal-team-list"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close-modal="teams-modal">Fertig</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Regel-Kurzübersicht & Kartenliste -->
+    <div class="modal-backdrop hidden" id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+      <div class="modal modal-wide">
+        <div class="modal-header">
+          <h2 id="rules-modal-title">Regeln &amp; Kartenliste</h2>
+          <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="rules-modal" aria-label="Schließen">
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn is-active" data-rules-tab="rules">Punkteregeln</button>
+            <button type="button" class="tab-btn" data-rules-tab="deck">Kartenliste Kalter Krieg</button>
+            <button type="button" class="tab-btn" data-rules-tab="gimmicks">Sonderkarten</button>
+          </div>
+          <div id="rules-tab-content"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close-modal="rules-modal">Schließen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Einstellungen & Datenverwaltung -->
+    <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal">
+        <div class="modal-header">
+          <h2 id="settings-modal-title">Einstellungen &amp; Daten</h2>
+          <button type="button" class="btn btn-sm btn-icon btn-ghost" data-close-modal="settings-modal" aria-label="Schließen">
+            <svg class="icon"><use href="#i-close" /></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="settings-grid">
+            <div class="setting-item">
+              <label class="field-label" for="set-preset">Spiel-Preset</label>
+              <select id="set-preset" class="select">
+                <option value="cold_war">Kalter Krieg (Geteilte Welt)</option>
+                <option value="ancient_med">Antike Mittelmeerwelt</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-alliance-mode">Allianz-Punkte (aktives Team)</label>
+              <select id="set-alliance-mode" class="select">
+                <option value="per_turn">+1 Punkt pro Zug (gesamt)</option>
+                <option value="per_card">+1 Punkt pro Partner-Karte</option>
+              </select>
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-total-rounds">Rundenanzahl</label>
+              <input id="set-total-rounds" type="number" min="1" max="10" class="input" />
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-cards-per-round">Karten pro Runde</label>
+              <input id="set-cards-per-round" type="number" min="1" max="10" class="input" />
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-strategy-sec">Strategie-Timer (Sekunden)</label>
+              <input id="set-strategy-sec" type="number" min="10" max="3600" step="10" class="input" />
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-turn-sec">Zug-Timer (Sekunden)</label>
+              <input id="set-turn-sec" type="number" min="10" max="1800" step="10" class="input" />
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-winner-bonus-points">Siegerbonus (Punkte)</label>
+              <input id="set-winner-bonus-points" type="number" min="0" max="50" step="0.5" class="input" />
+            </div>
+            <div class="setting-item">
+              <label class="field-label" for="set-tie-mode">Siegerbonus bei Gleichstand</label>
+              <select id="set-tie-mode" class="select">
+                <option value="all">Alle Führenden erhalten Bonus</option>
+                <option value="split">Bonus gleichmäßig aufteilen</option>
+                <option value="none">Kein Bonus bei Gleichstand</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="setting-toggle">
+            <span class="setting-toggle-text">
+              <strong>Selbst-Allianz erlauben (+1,5 Pkt)</strong>
+              <span>Standard bei Antike Mittelmeerwelt, optional auch im Kalten Krieg.</span>
+            </span>
+            <input type="checkbox" id="set-allow-self-alliance" />
+          </label>
+
+          <label class="setting-toggle">
+            <span class="setting-toggle-text">
+              <strong id="set-winner-bonus-label">Siegerbonus (+5 Pkt) aktiv</strong>
+              <span>Wird bei „Spiel auswerten“ zur Vergabe angeboten.</span>
+            </span>
+            <input type="checkbox" id="set-winner-bonus" />
+          </label>
+
+          <label class="setting-toggle">
+            <span class="setting-toggle-text">
+              <strong>Zug-Timer nach Buchung zurücksetzen</strong>
+              <span>Setzt den Zug-Timer nach „Zug verbuchen“ automatisch zurück.</span>
+            </span>
+            <input type="checkbox" id="set-auto-reset-timer" />
+          </label>
+
+          <label class="setting-toggle">
+            <span class="setting-toggle-text">
+              <strong>Timer-Signalton (Web Audio API)</strong>
+              <span>Lokaler Beep bei Ablauf – ohne externe Audiodateien.</span>
+            </span>
+            <input type="checkbox" id="set-sound" />
+          </label>
+
+          <hr class="settings-divider" />
+
+          <div class="setting-item">
+            <span class="field-label">Datensicherung &amp; Reset (100 % lokal)</span>
+            <div class="data-actions-row">
+              <button type="button" class="btn btn-sm" id="btn-export-json">
+                <svg class="icon icon-sm"><use href="#i-download" /></svg>
+                JSON exportieren
+              </button>
+              <button type="button" class="btn btn-sm" id="btn-import-json">
+                <svg class="icon icon-sm"><use href="#i-upload" /></svg>
+                JSON importieren
+              </button>
+              <button type="button" class="btn btn-sm btn-ghost" id="btn-test-sound">
+                Signalton testen
+              </button>
+              <button type="button" class="btn btn-sm btn-danger" id="btn-reset-game">
+                <svg class="icon icon-sm"><use href="#i-trash" /></svg>
+                Neues Spiel
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-close-modal="settings-modal">Speichern &amp; schließen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Benachrichtigungen -->
+    <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
